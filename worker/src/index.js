@@ -1,7 +1,7 @@
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type"
+  "Access-Control-Allow-Headers": "Content-Type, Authorization"
 };
 
 export default {
@@ -12,6 +12,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname !== "/analyze") return new Response(JSON.stringify({ error: "Not found" }), { status: 404, headers });
     try {
+      if (!env.APP_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.APP_TOKEN) throw new Error("Unauthorized: set the private app token in the page and Worker settings.");
       if (!env.GEMINI_API_KEY) throw new Error("Backend setup incomplete: GEMINI_API_KEY secret is missing.");
       const body = await request.json();
       const videoId = getVideoId(body.videoUrl || "");
